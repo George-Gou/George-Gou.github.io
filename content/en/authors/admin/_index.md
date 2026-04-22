@@ -1,6 +1,6 @@
 ---
 # Display name
-title: 苟家宁
+title: jianing Gou
 
 # Name pronunciation (optional)
 name_pronunciation: Jianing Gou
@@ -21,8 +21,8 @@ role: Full-stack software, surveying and metrology engineer
 
 # Organizations/Affiliations to show in About widget
 organizations:
-  - name: Hubei Earthquake Agency
-    url: http://www.hubdzj.gov.cn/
+  - name: California Institute of Technology
+    url: https://www.seismolab.caltech.edu/
 
 # Short bio (displayed in user profile at end of posts)
 bio: My research interests include deep learning method and digital signal processing method in earth science.
@@ -52,6 +52,6 @@ highlight_name: true
 website: ""
 ---
 
-Jianing Gou is currently a PhD candidate in Geodesy and Geophysicals at the University of California, Berkeley. He is currently working on the application of machine learning and modern digital signal processing methods in geodesy and geophysical data processing.
+Jianing Gou is currently a PhD candidate in Geodesy and Geophysicals at the California Institute of Technology. He is currently working on the application of machine learning and modern digital signal processing methods in geodesy and geophysical data processing.
 
 His current main work is to use gravimeter, seismometers, GNSS receiver to understand the internal structure of the earth and geodynamics. 
