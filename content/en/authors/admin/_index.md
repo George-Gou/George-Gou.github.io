@@ -52,6 +52,6 @@ highlight_name: true
 website: ""
 ---
 
-Jianing Gou is currently a PhD candidate in Geodesy at the University of California, Berkeley. He is currently working on the application of machine learning and modern digital signal processing methods in geodesy and geophysical data processing.
+Jianing Gou is currently a PhD candidate in Geodesy and Geophysicals at the University of California, Berkeley. He is currently working on the application of machine learning and modern digital signal processing methods in geodesy and geophysical data processing.
 
-His current main work is to use gravity, seismometers, GNSS to understand the internal structure of the earth and geodynamics, as well as seismic geodesy. He is currently working on the application of artificial intelligence methods such as machine learning in gravity time series, and has a strong interest in the application of current computer technology in earth science.
+His current main work is to use gravimeter, seismometers, GNSS receiver to understand the internal structure of the earth and geodynamics. 
