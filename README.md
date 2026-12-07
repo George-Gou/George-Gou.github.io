@@ -18,11 +18,12 @@ src/
 └── styles/global.css          # AI geek theme tokens (dark & light mode)
 public/
 ├── CNAME                      # Custom domain (jianinggou.top)
+├── .nojekyll                  # Ensure _astro/ assets load on gh-pages branch
 ├── favicon.svg                # Minimalist AI waveform SVG icon
 ├── images/                    # Avatar portrait & Caltech emblem
 └── uploads/wechat.png         # WeChat QR modal image
-deploy.ps1                     # Windows compile, verify & GitHub push script
-deploy.sh                      # Bash compile, verify & GitHub push script
+deploy.ps1                     # Windows build + push main & gh-pages script
+deploy.sh                      # Bash build + push main & gh-pages script
 backups/                       # Local archive backup of original Hugo site (gitignored)
 ```
 
@@ -48,7 +49,7 @@ Bash / Git Bash:
 ./deploy.sh "blog: add new post"
 ```
 
-Pushing to `main` triggers `.github/workflows/publish.yaml` to build and deploy `./dist` to GitHub Pages.
+The deploy scripts verify TypeScript, build `./dist`, push source code to `origin/main`, and push the compiled static site (`./dist`) to `origin/gh-pages`. In GitHub **Settings → Pages**, set **Source** to **Deploy from a branch** → `gh-pages` / `/(root)`.
 
 ## Original Hugo Backup
 

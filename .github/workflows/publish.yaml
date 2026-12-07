@@ -1,8 +1,8 @@
 name: Deploy website to GitHub Pages
 
+# Manual dispatch only so pushing to `main` does not conflict when
+# GitHub Pages is configured to deploy from the `gh-pages` branch.
 on:
-  push:
-    branches: ['main']
   workflow_dispatch:
 
 permissions:
