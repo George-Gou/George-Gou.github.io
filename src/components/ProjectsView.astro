@@ -1,0 +1,59 @@
+---
+import type { Locale } from '../data/site';
+import { PROJECTS } from '../data/projects';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isZh = locale === 'zh';
+---
+
+<section class="page-hero">
+  <div class="container">
+    <div class="status-line">
+      <span>$</span>
+      <span>~/projects</span>
+    </div>
+    <h1 class="page-title">{isZh ? '项目' : 'Projects'}</h1>
+    <p class="page-lead">
+      {isZh
+        ? '测绘、计量与全栈软件相关的开源工具及在线知识库项目。'
+        : 'Selected engineering tools, metrology notes, and open-source work.'}
+    </p>
+  </div>
+</section>
+
+<section class="section" style="padding-top: 0.75rem;">
+  <div class="container">
+    <div class="project-grid">
+      {PROJECTS.map((project) => (
+        <a
+          class="card-minimal"
+          href={project.url}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <div>
+            <span class="badge badge-accent">{project.status}</span>
+            <h2 class="card-title" style="font-size: 1.15rem;">
+              {isZh ? project.titleZh : project.titleEn} ↗
+            </h2>
+            <p class="card-desc">
+              {isZh ? project.summaryZh : project.summaryEn}
+            </p>
+          </div>
+          <div>
+            <p class="link-url" style="margin: 0 0 0.65rem;">{project.url}</p>
+            <div class="tag-row">
+              {project.tags.map((tag) => (
+                <span class="badge">{tag}</span>
+              ))}
+            </div>
+          </div>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>

@@ -1,0 +1,43 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate, estimateReadingMinutes } from '../../utils/i18n';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  return posts.map((post) => ({
+    params: { id: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const locale = post.data.lang;
+const backHref = locale === 'zh' ? '/zh/blog/' : '/blog/';
+const backLabel = locale === 'zh' ? '← 返回博客列表' : '← Back to Blog';
+const mins = estimateReadingMinutes(post.body);
+---
+
+<BaseLayout title={post.data.title} description={post.data.summary} locale={locale}>
+  <article class="article-wrap">
+    <div class="container">
+      <header class="article-header">
+        <a class="back-link" href={backHref}>{backLabel}</a>
+        <h1 class="article-title">{post.data.title}</h1>
+        <div class="article-meta">
+          <span>{formatDate(post.data.date, locale)}</span>
+          <span>·</span>
+          <span>{mins} min read</span>
+          {post.data.tags.map((tag) => (
+            <span class="badge">#{tag}</span>
+          ))}
+        </div>
+      </header>
+
+      <div class="prose">
+        <Content />
+      </div>
+    </div>
+  </article>
+</BaseLayout>

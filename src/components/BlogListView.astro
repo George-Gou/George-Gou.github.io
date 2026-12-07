@@ -1,0 +1,126 @@
+---
+import { getCollection } from 'astro:content';
+import type { Locale } from '../data/site';
+import { formatDate, estimateReadingMinutes } from '../utils/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isZh = locale === 'zh';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+
+const allTags = Array.from(new Set(posts.flatMap((p) => p.data.tags)));
+---
+
+<section class="page-hero">
+  <div class="container">
+    <div class="status-line">
+      <span>$</span>
+      <span>~/blog</span>
+    </div>
+    <h1 class="page-title">{isZh ? '博客归档' : 'Blog & Notes'}</h1>
+    <p class="page-lead">
+      {isZh
+        ? '记录科研方法、信号处理、工程实践与思考随笔（支持 Markdown 与 LaTeX 数学公式）。'
+        : 'Notes on methodology, signal processing, geodesy, and software engineering.'}
+    </p>
+  </div>
+</section>
+
+<section class="section" style="padding-top: 0.75rem;">
+  <div class="container">
+    <div class="filter-bar">
+      <div class="filter-chips" id="blog-tag-filters">
+        <button class="filter-chip active" type="button" data-tag="all">
+          {isZh ? `全部 (${posts.length})` : `All (${posts.length})`}
+        </button>
+        {allTags.map((tag) => (
+          <button class="filter-chip" type="button" data-tag={tag}>
+            #{tag}
+          </button>
+        ))}
+      </div>
+
+      <input
+        id="blog-search"
+        class="search-input"
+        type="search"
+        placeholder={isZh ? 'grep 标题或摘要...' : 'grep posts...'}
+        aria-label={isZh ? '搜索文章' : 'Filter posts'}
+      />
+    </div>
+
+    <div class="post-list" id="blog-post-list">
+      {posts.map((post) => {
+        const mins = estimateReadingMinutes(post.body);
+        return (
+          <a
+            class="post-row"
+            href={`/blog/${post.id}/`}
+            data-tags={post.data.tags.join(',')}
+            data-search={`${post.data.title} ${post.data.summary} ${post.data.tags.join(' ')}`.toLowerCase()}
+          >
+            <span class="post-date">{formatDate(post.data.date, locale)}</span>
+            <div>
+              <h2 class="post-row-title">{post.data.title}</h2>
+              <p class="post-row-summary">{post.data.summary}</p>
+            </div>
+            <div class="post-row-meta">
+              <span class="badge badge-accent">{post.data.lang === 'zh' ? '中文' : 'EN'}</span>
+              <span class="badge">{mins}m</span>
+            </div>
+          </a>
+        );
+      })}
+    </div>
+
+    <p id="blog-empty" style="display: none; font-family: var(--font-mono); color: var(--text-muted); padding: 2rem 0; text-align: center;">
+      {isZh ? '// 未找到匹配的文章' : '// No matching posts found'}
+    </p>
+  </div>
+</section>
+
+<script is:inline>
+  (() => {
+    const tagButtons = document.querySelectorAll('#blog-tag-filters [data-tag]');
+    const searchInput = document.getElementById('blog-search');
+    const rows = document.querySelectorAll('#blog-post-list .post-row');
+    const emptyState = document.getElementById('blog-empty');
+    let activeTag = 'all';
+
+    function applyFilter() {
+      const query = (searchInput?.value || '').trim().toLowerCase();
+      let visibleCount = 0;
+
+      rows.forEach((row) => {
+        const tags = (row.getAttribute('data-tags') || '').split(',').filter(Boolean);
+        const searchBlob = row.getAttribute('data-search') || '';
+        const matchesTag = activeTag === 'all' || tags.includes(activeTag);
+        const matchesQuery = !query || searchBlob.includes(query);
+        const show = matchesTag && matchesQuery;
+        row.style.display = show ? '' : 'none';
+        if (show) visibleCount += 1;
+      });
+
+      if (emptyState) {
+        emptyState.style.display = visibleCount === 0 ? 'block' : 'none';
+      }
+    }
+
+    tagButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeTag = btn.getAttribute('data-tag') || 'all';
+        tagButtons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        applyFilter();
+      });
+    });
+
+    searchInput?.addEventListener('input', applyFilter);
+  })();
+</script>

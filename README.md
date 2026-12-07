@@ -1,38 +1,56 @@
-# [Creator's Blog: Hugo Theme](https://github.com/HugoBlox/theme-blog)
+# ~/geo.ai — AI Geek Personal Website
 
-[![Screenshot](./.github/preview.png)](https://hugoblox.com/templates/)
+Minimalist AI-style geek personal website & technical blog built with **Astro** + **TypeScript** + **Sätteri/KaTeX** and deployed via **GitHub Pages**.
 
-The **Creator's Blog** Hugo Theme empowers you to easily create your own _personal blog_ or _build a business around your content_.
+## Project Structure
 
-️**Trusted by 250,000+ researchers, educators, and students.** Highly customizable via the integrated **no-code, block-based website builder**, making every site truly personalized ⭐⭐⭐⭐⭐
+```text
+src/
+├── content.config.ts          # Blog collection schema
+├── content/blog/*.md          # Markdown blog posts (supports LaTeX $...$ / $$...$$)
+├── data/
+│   ├── site.ts                # Bio copy, Caltech affiliation, email, socials, nav
+│   ├── projects.ts            # Projects list
+│   └── links.ts               # External links & channels
+├── components/                # Shared EN / ZH views
+├── layouts/BaseLayout.astro   # Header, theme toggle, language switch, WeChat modal
+├── pages/                     # English (/) & Chinese (/zh/) routes, RSS, 404
+└── styles/global.css          # AI geek theme tokens (dark & light mode)
+public/
+├── CNAME                      # Custom domain (jianinggou.top)
+├── favicon.svg                # Minimalist AI waveform SVG icon
+├── images/                    # Avatar portrait & Caltech emblem
+└── uploads/wechat.png         # WeChat QR modal image
+deploy.ps1                     # Windows compile, verify & GitHub push script
+deploy.sh                      # Bash compile, verify & GitHub push script
+backups/                       # Local archive backup of original Hugo site (gitignored)
+```
 
-[![Get Started](https://img.shields.io/badge/-Get%20started-ff4655?style=for-the-badge)](https://hugoblox.com/templates/)
-[![Discord](https://img.shields.io/discord/722225264733716590?style=for-the-badge)](https://discord.com/channels/722225264733716590/742892432458252370/742895548159492138)  
-[![Twitter Follow](https://img.shields.io/twitter/follow/GetResearchDev?label=Follow%20on%20Twitter)](https://twitter.com/GetResearchDev)
+## Local Preview
 
-Easily write technical content with plain text Markdown, LaTeX math, diagrams, RMarkdown, or Jupyter, and import publications from BibTeX.
+```powershell
+npm run dev
+```
 
-[Check out the latest demo](https://hugo-blog-theme.netlify.app/) of what you'll get in less than 10 minutes, or [view the showcase](https://hugoblox.com/creators/).
+## Compile & Publish to GitHub
 
-The integrated [**Hugo Blox**](https://hugoblox.com) website builder and CMS makes it easy to create a beautiful website for free. Edit your site in the CMS (or your favorite editor), generate it with [Hugo](https://github.com/gohugoio/hugo), and deploy with GitHub or Netlify. Customize anything on your site with widgets, light/dark themes, and language packs.
+```powershell
+.\deploy.ps1
+# Custom commit message:
+.\deploy.ps1 -Message "blog: add new post"
+# Dry run (build & verify without git commit/push):
+.\deploy.ps1 -DryRun
+```
 
-- 👉 [**Get Started**](https://hugoblox.com/templates/)
-- 📚 [View the **documentation**](https://docs.hugoblox.com/)
-- 💬 [Chat with the **Hugo Blox Builder community**](https://discord.gg/z8wNYzb) or [**Hugo community**](https://discourse.gohugo.io)
-- ⬇️ **Automatically import citations from BibTeX** with the [Hugo Academic CLI](https://github.com/GetRD/academic-file-converter)
-- 🐦 Share your new site with the community: [@GetResearchDev](https://twitter.com/GetResearchDev) [@GeorgeCushen](https://twitter.com/GeorgeCushen) [#MadeWithHugoBlox](https://twitter.com/search?q=%23MadeWithHugoBlox&src=typed_query)
-- 🗳 [Take the survey and help us improve #OpenSource](https://forms.gle/NioD9VhUg7PNmdCAA)
-- 🚀 [Contribute improvements](https://github.com/HugoBlox/hugo-blox-builder/blob/main/CONTRIBUTING.md) or [suggest improvements](https://github.com/HugoBlox/hugo-blox-builder/issues)
-- ⬆️ **Updating?** View the [Update Guide](https://docs.hugoblox.com/) and [Release Notes](https://github.com/HugoBlox/hugo-blox-builder/releases)
+Bash / Git Bash:
 
-## We ask you, humbly, to support this open source movement
+```bash
+./deploy.sh "blog: add new post"
+```
 
-Today we ask you to defend the open source independence of the Hugo Blox Builder and themes 🐧
+Pushing to `main` triggers `.github/workflows/publish.yaml` to build and deploy `./dist` to GitHub Pages.
 
-We're an open source movement that depends on your support to stay online and thriving, but 99.9% of our creators don't give; they simply look the other way.
+## Original Hugo Backup
 
-### [❤️ Click here to become a GitHub Sponsor, unlocking awesome perks such as _exclusive academic templates and widgets_](https://hugoblox.com/sponsors/)
-
-## Demo credits
-
-- [Unsplash](https://unsplash.com/) images
+- Archive backup: `backups/hugo-template-backup-20261207.zip`
+- Pre-redesign git commit: `5677474`

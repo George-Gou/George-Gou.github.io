@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="404" description="Page not found" locale="en">
+  <section class="section" style="padding: 5.5rem 0;">
+    <div class="container" style="text-align: center;">
+      <div class="status-line" style="justify-content: center;">
+        <span>$</span>
+        <span>404 · ENOENT</span>
+      </div>
+      <h1 class="page-title" style="margin-bottom: 0.75rem;">Page not found</h1>
+      <p class="page-lead" style="margin: 0 auto 1.75rem;">
+        The requested route does not exist or may have moved.
+      </p>
+      <div class="contact-strip" style="justify-content: center; border-top: none; padding-top: 0;">
+        <a class="geek-chip geek-chip-accent" href="/">~/home</a>
+        <a class="geek-chip" href="/zh/">~/zh</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

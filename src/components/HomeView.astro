@@ -1,0 +1,218 @@
+---
+import { getCollection } from 'astro:content';
+import { SITE, type Locale } from '../data/site';
+import { PROJECTS } from '../data/projects';
+import { formatDate, estimateReadingMinutes } from '../utils/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = SITE.copy[locale];
+const email = `${SITE.contact.emailUser}@${SITE.contact.emailDomain}`;
+const prefix = locale === 'zh' ? '/zh' : '';
+
+const recentPosts = (await getCollection('blog', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .slice(0, 5);
+---
+
+<section class="intro-section">
+  <div class="container">
+    <div class="ai-workspace">
+      <div class="ai-workspace-inner">
+        <div class="terminal-bar">
+          <div class="terminal-dots" aria-hidden="true">
+            <span class="dot dot-live"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+          </div>
+          <span>{copy.promptPath}</span>
+        </div>
+
+        <div class="hero-layout">
+          <div>
+            <div class="ai-pill">
+              <span aria-hidden="true">✦</span>
+              <span>{copy.statusText}</span>
+            </div>
+
+            <h1 class="hero-title">{copy.headline}</h1>
+
+            <a
+              class="affiliation-pill"
+              href={SITE.affiliation.url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <img src={SITE.media.caltechBadge} alt="Caltech emblem" width="24" height="24" />
+              <span>
+                <strong>{locale === 'zh' ? SITE.affiliation.zh : SITE.affiliation.en}</strong>
+                <span class="affiliation-sub">
+                  {' · '}
+                  {locale === 'zh' ? SITE.affiliation.zhSub : SITE.affiliation.enSub}
+                </span>
+              </span>
+            </a>
+
+            <p class="hero-bio">{copy.bio}</p>
+
+            <div class="contact-strip">
+              <a class="geek-chip geek-chip-accent" href={`mailto:${email}`}>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                </svg>
+                <span>{SITE.contact.emailUser} [at] {SITE.contact.emailDomain}</span>
+              </a>
+
+              <button
+                class="geek-chip"
+                type="button"
+                data-copy-text={email}
+                data-copied-label={copy.copied}
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <rect width="14" height="14" x="8" y="8" rx="2"></rect>
+                  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+                </svg>
+                <span data-copy-label>{copy.copyEmail}</span>
+              </button>
+
+              <button class="geek-chip" type="button" data-open-wechat>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"></path>
+                </svg>
+                <span>{copy.wechatLabel}: {SITE.contact.wechatName}</span>
+              </button>
+
+              <a class="geek-chip" href={SITE.socials.github} target="_blank" rel="noopener noreferrer">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path>
+                  <path d="M9 18c-4.51 2-5-2-7-2"></path>
+                </svg>
+                <span>GitHub ↗</span>
+              </a>
+
+              <a class="geek-chip" href={SITE.socials.youtube} target="_blank" rel="noopener noreferrer">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"></path>
+                  <path d="m10 15 5-3-5-3v6Z"></path>
+                </svg>
+                <span>YouTube ↗</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="hero-visual">
+            <div class="portrait-frame">
+              <img
+                src={SITE.media.avatar}
+                alt={locale === 'zh' ? '个人背影照片' : 'Silhouette portrait'}
+                width="300"
+                height="300"
+              />
+            </div>
+
+            <div class="telemetry-box" aria-hidden="true">
+              <div class="telemetry-head">
+                <span>{copy.telemetryLabel}</span>
+                <span>{copy.telemetryMetrics}</span>
+              </div>
+              <svg class="telemetry-wave" viewBox="0 0 260 24" fill="none">
+                <defs>
+                  <linearGradient id="ai-wave-grad" x1="0" y1="0" x2="260" y2="0" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#22d3ee" />
+                    <stop offset="50%" stop-color="#818cf8" />
+                    <stop offset="100%" stop-color="#34d399" />
+                  </linearGradient>
+                </defs>
+                <path
+                  d="M0 12 H44 L50 9 L55 15 L60 6 L66 19 L72 3 L78 21 L84 8 L90 16 L96 11 L102 13 L110 12 H164 L170 9 L175 15 L181 7 L186 17 L192 10 L198 13 H260"
+                  stroke="url(#ai-wave-grad)"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-heading">
+        <span class="section-index">{copy.recentBlogIndex} //</span>
+        <h2 class="section-title">{copy.recentBlogTitle}</h2>
+      </div>
+      <a class="section-link" href={`${prefix}/blog/`}>
+        {copy.viewAllWriting} →
+      </a>
+    </div>
+
+    <div class="post-list">
+      {recentPosts.map((post) => {
+        const mins = estimateReadingMinutes(post.body);
+        return (
+          <a class="post-row" href={`/blog/${post.id}/`}>
+            <span class="post-date">{formatDate(post.data.date, locale)}</span>
+            <div>
+              <h3 class="post-row-title">{post.data.title}</h3>
+              <p class="post-row-summary">{post.data.summary}</p>
+            </div>
+            <div class="post-row-meta">
+              <span class="badge badge-accent">{post.data.lang === 'zh' ? '中文' : 'EN'}</span>
+              <span class="badge">{mins}m</span>
+            </div>
+          </a>
+        );
+      })}
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-bottom: 3rem;">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-heading">
+        <span class="section-index">{copy.projectsIndex} //</span>
+        <h2 class="section-title">{copy.projectsTitle}</h2>
+      </div>
+      <a class="section-link" href={`${prefix}/projects/`}>
+        {copy.viewAllProjects} →
+      </a>
+    </div>
+
+    <div class="project-grid">
+      {PROJECTS.map((project) => (
+        <a
+          class="card-minimal"
+          href={project.url}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <div>
+            <span class="badge badge-accent">{project.status}</span>
+            <h3 class="card-title">
+              {locale === 'zh' ? project.titleZh : project.titleEn} ↗
+            </h3>
+            <p class="card-desc">
+              {locale === 'zh' ? project.summaryZh : project.summaryEn}
+            </p>
+          </div>
+          <div class="tag-row">
+            {project.tags.map((tag) => (
+              <span class="badge">{tag}</span>
+            ))}
+          </div>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>

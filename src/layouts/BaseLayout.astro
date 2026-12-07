@@ -1,0 +1,213 @@
+---
+import 'katex/dist/katex.min.css';
+import '../styles/global.css';
+import { SITE, type Locale } from '../data/site';
+import { switchLocalePath } from '../utils/i18n';
+
+interface Props {
+  title?: string;
+  description?: string;
+  locale?: Locale;
+}
+
+const {
+  title,
+  description = SITE.copy.en.bio,
+  locale = 'en',
+} = Astro.props;
+
+const pageTitle = title ? `${title} · ${SITE.brand}` : locale === 'zh' ? SITE.zhTitle : SITE.title;
+const navItems = SITE.nav[locale];
+const currentPath = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const enHref = switchLocalePath(currentPath, 'en');
+const zhHref = switchLocalePath(currentPath, 'zh');
+const copy = SITE.copy[locale];
+const homeHref = locale === 'zh' ? '/zh/' : '/';
+const email = `${SITE.contact.emailUser}@${SITE.contact.emailDomain}`;
+---
+
+<!doctype html>
+<html lang={locale === 'zh' ? 'zh-CN' : 'en'} data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{pageTitle}</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="alternate" type="application/rss+xml" title={SITE.title} href="/rss.xml" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <script is:inline>
+      (() => {
+        const stored = localStorage.getItem('theme');
+        document.documentElement.dataset.theme = stored || 'dark';
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href={homeHref}>
+          <span class="brand-spark" aria-hidden="true">✦</span>
+          <span>{SITE.brand}</span>
+          <span class="brand-cursor" aria-hidden="true"></span>
+        </a>
+
+        <div class="header-right">
+          <nav class="nav-links" aria-label="Primary">
+            {navItems.map((item) => {
+              const isActive =
+                item.href === '/' || item.href === '/zh/'
+                  ? currentPath === item.href
+                  : currentPath.startsWith(item.href);
+              return (
+                <a class={`nav-link${isActive ? ' active' : ''}`} href={item.href}>
+                  {item.label}
+                </a>
+              );
+            })}
+          </nav>
+
+          <div class="header-controls">
+            <div class="lang-switch" aria-label="Language switch">
+              <a href={enHref} class={locale === 'en' ? 'active' : ''}>EN</a>
+              <a href={zhHref} class={locale === 'zh' ? 'active' : ''}>中文</a>
+            </div>
+
+            <button
+              id="theme-toggle"
+              class="icon-btn"
+              type="button"
+              aria-label="Toggle color theme"
+              title="Toggle dark/light mode"
+            >
+              <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"></circle>
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+              </svg>
+              <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+              </svg>
+            </button>
+
+            <button
+              id="mobile-menu-toggle"
+              class="icon-btn mobile-menu-btn"
+              type="button"
+              aria-label="Toggle navigation menu"
+              aria-expanded="false"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <path d="M4 7h16M4 12h16M4 17h16"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile Navigation">
+        {navItems.map((item) => {
+          const isActive =
+            item.href === '/' || item.href === '/zh/'
+              ? currentPath === item.href
+              : currentPath.startsWith(item.href);
+          return (
+            <a class={`nav-link${isActive ? ' active' : ''}`} href={item.href}>
+              {item.label}
+            </a>
+          );
+        })}
+      </nav>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>{SITE.brand} · {copy.footerNote}</span>
+        <div class="footer-links">
+          <a href={`mailto:${email}`}>{copy.emailLabel}</a>
+          <a href={SITE.socials.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href={SITE.socials.youtube} target="_blank" rel="noopener noreferrer">YouTube</a>
+          <a href="/rss.xml">RSS</a>
+        </div>
+      </div>
+    </footer>
+
+    <dialog id="wechat-dialog" class="wechat-dialog" aria-labelledby="wechat-dialog-title">
+      <div class="dialog-head">
+        <h3 id="wechat-dialog-title">
+          {copy.wechatLabel} · {SITE.contact.wechatName}
+        </h3>
+        <button id="wechat-close" class="filter-chip" type="button">{copy.close}</button>
+      </div>
+      <img class="wechat-img" src={SITE.contact.wechatQr} alt={`WeChat QR: ${SITE.contact.wechatName}`} />
+      <p style="margin: 0.75rem 0 0; font-size: 0.82rem; font-family: var(--font-mono); color: var(--text-muted); text-align: center;">
+        {copy.wechatHint}: <strong style="color: var(--accent);">{SITE.contact.wechatName}</strong>
+      </p>
+    </dialog>
+
+    <style>
+      :global([data-theme='dark']) .icon-moon {
+        display: none;
+      }
+      :global([data-theme='light']) .icon-sun {
+        display: none;
+      }
+    </style>
+
+    <script is:inline>
+      (() => {
+        const themeBtn = document.getElementById('theme-toggle');
+        themeBtn?.addEventListener('click', () => {
+          const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+          document.documentElement.dataset.theme = next;
+          localStorage.setItem('theme', next);
+        });
+
+        const menuBtn = document.getElementById('mobile-menu-toggle');
+        const mobileNav = document.getElementById('mobile-nav');
+        menuBtn?.addEventListener('click', () => {
+          const isOpen = mobileNav?.classList.toggle('open');
+          menuBtn.setAttribute('aria-expanded', String(Boolean(isOpen)));
+        });
+
+        const dialog = document.getElementById('wechat-dialog');
+        const closeBtn = document.getElementById('wechat-close');
+        document.querySelectorAll('[data-open-wechat]').forEach((btn) => {
+          btn.addEventListener('click', () => dialog?.showModal?.());
+        });
+        closeBtn?.addEventListener('click', () => dialog?.close?.());
+        dialog?.addEventListener('click', (e) => {
+          if (e.target === dialog) dialog.close();
+        });
+
+        document.querySelectorAll('[data-copy-text]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const text = btn.getAttribute('data-copy-text');
+            if (!text) return;
+            try {
+              await navigator.clipboard.writeText(text);
+              const labelTarget = btn.querySelector('[data-copy-label]') || btn;
+              const original = labelTarget.getAttribute('data-original-label') || labelTarget.textContent;
+              const copiedLabel = btn.getAttribute('data-copied-label') || 'Copied';
+              labelTarget.setAttribute('data-original-label', original || '');
+              labelTarget.textContent = copiedLabel;
+              setTimeout(() => {
+                labelTarget.textContent = original;
+              }, 1600);
+            } catch {
+              // Clipboard unavailable
+            }
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

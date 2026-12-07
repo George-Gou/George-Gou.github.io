@@ -1,0 +1,20 @@
+{
+  "name": "jianinggou-site",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/astro-run.mjs dev",
+    "start": "node scripts/astro-run.mjs dev",
+    "build": "node scripts/astro-run.mjs build",
+    "preview": "node scripts/astro-run.mjs preview",
+    "astro": "node scripts/astro-run.mjs"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.7",
+    "astro": "^7.4.14",
+    "katex": "^0.19.1",
+    "typescript": "^7.0.2"
+  }
+}

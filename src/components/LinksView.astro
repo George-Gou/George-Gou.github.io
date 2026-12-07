@@ -1,0 +1,50 @@
+---
+import type { Locale } from '../data/site';
+import { LINKS } from '../data/links';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isZh = locale === 'zh';
+---
+
+<section class="page-hero">
+  <div class="container">
+    <div class="status-line">
+      <span>$</span>
+      <span>~/links</span>
+    </div>
+    <h1 class="page-title">{isZh ? '链接' : 'Links'}</h1>
+    <p class="page-lead">
+      {isZh
+        ? '代码仓库、公开频道与在线项目入口。'
+        : 'Repositories, channels, and online projects.'}
+    </p>
+  </div>
+</section>
+
+<section class="section" style="padding-top: 0.75rem;">
+  <div class="container">
+    <div class="links-grid">
+      {LINKS.map((item) => (
+        <a
+          class="card-minimal"
+          href={item.url}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <div>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;">
+              <h2 class="card-title" style="margin: 0;">{isZh ? item.titleZh : item.titleEn}</h2>
+              <span style="color: var(--accent); font-family: var(--font-mono);">↗</span>
+            </div>
+            <p class="card-desc" style="margin-top: 0.45rem;">{isZh ? item.descriptionZh : item.descriptionEn}</p>
+          </div>
+          <span class="link-url">{item.url}</span>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>
