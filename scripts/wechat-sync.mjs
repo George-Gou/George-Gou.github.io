@@ -626,7 +626,17 @@ async function main() {
     console.log(`   一键复制预览页：wechat-out/${post.slug}.preview.html`);
 
     if (doDraft || doPublish) {
-      await pushToWechatDraft(meta, wechatHtml, doPublish);
+      try {
+        await pushToWechatDraft(meta, wechatHtml, doPublish);
+      } catch (err) {
+        if (String(err.message).includes('48001')) {
+          console.warn(`\n⚠️ 公众号接口返回 48001（未授权）：${err.message}`);
+          console.warn('   当前个人/未认证订阅号未开放官方草稿箱与素材 API。');
+          console.warn('   已保留生成的排版预览页，点击「一键复制正文到公众号」即可 3 秒粘贴到后台草稿箱！');
+        } else {
+          throw err;
+        }
+      }
     }
     if (doOpen && selected.length === 1) {
       openFile(previewFile);
