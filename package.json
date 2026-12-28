@@ -8,7 +8,13 @@
     "start": "node scripts/astro-run.mjs dev",
     "build": "node scripts/astro-run.mjs build",
     "preview": "node scripts/astro-run.mjs preview",
-    "astro": "node scripts/astro-run.mjs"
+    "astro": "node scripts/astro-run.mjs",
+    "new": "node scripts/new-post.mjs",
+    "wechat": "node scripts/wechat-sync.mjs",
+    "wechat:preview": "node scripts/wechat-sync.mjs --open",
+    "wechat:draft": "node scripts/wechat-sync.mjs --draft",
+    "wechat:publish": "node scripts/wechat-sync.mjs --publish",
+    "publish:all": "node scripts/publish-all.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.20",

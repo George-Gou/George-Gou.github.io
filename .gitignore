@@ -3,8 +3,10 @@ dist/
 .astro/
 node_modules/
 
-# Local backups & OS files
+# Local backups, WeChat outputs & secrets
 backups/
+wechat-out/
+.env.wechat
 .DS_Store
 Thumbs.db
 *.log
