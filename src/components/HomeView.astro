@@ -1,8 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
-import { SITE, FOCUS_AREAS, type Locale } from '../data/site';
-import { LINKS } from '../data/links';
-import { buildTagIndex } from '../utils/taxonomy';
+import { SITE, type Locale } from '../data/site';
 import { formatDate, estimateReadingMinutes } from '../utils/i18n';
 
 interface Props {
@@ -18,9 +16,6 @@ const prefix = isZh ? '/zh' : '';
 const recentPosts = (await getCollection('blog', ({ data }) => !data.draft))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
   .slice(0, 5);
-
-const tagEntries = await buildTagIndex(locale);
-const totalPosts = (await getCollection('blog', ({ data }) => !data.draft)).length;
 ---
 
 <section class="intro-section">
@@ -136,57 +131,11 @@ const totalPosts = (await getCollection('blog', ({ data }) => !data.draft)).leng
         </div>
       </div>
     </div>
-
-    <!-- Compact Metrics Strip -->
-    <div class="stats-bento">
-      <div class="stat-tile">
-        <span class="stat-value">0{FOCUS_AREAS.length}</span>
-        <span class="stat-label">{copy.statDomains}</span>
-      </div>
-      <div class="stat-tile">
-        <span class="stat-value">0{LINKS.length}</span>
-        <span class="stat-label">{copy.statWikis}</span>
-      </div>
-      <div class="stat-tile">
-        <span class="stat-value">{String(totalPosts).padStart(2, '0')}</span>
-        <span class="stat-label">{copy.statPosts}</span>
-      </div>
-      <a class="stat-tile stat-tile-link" href={`${prefix}/tags/`}>
-        <span class="stat-value">{String(tagEntries.length).padStart(2, '0')}</span>
-        <span class="stat-label">{copy.statTags} →</span>
-      </a>
-    </div>
-  </div>
-</section>
-
-<!-- Tag Discovery Strip -->
-<section class="section" style="padding-top: 0.4rem; padding-bottom: 1.4rem;">
-  <div class="container">
-    <div class="tag-strip-panel">
-      <div class="tag-strip-head">
-        <span class="section-index">TAGS //</span>
-        <span class="tag-strip-title">{copy.tagsTitle}</span>
-        <a class="section-link" href={`${prefix}/tags/`} style="margin-left: auto;">
-          {copy.allTags} ({tagEntries.length}) →
-        </a>
-      </div>
-      <div class="tag-strip-list">
-        {tagEntries.map((entry) => (
-          <a
-            class="tag-pill-link"
-            href={`${prefix}/tags/?tag=${encodeURIComponent(entry.tag)}`}
-          >
-            <span>#{entry.tag}</span>
-            <span class="chip-count">{entry.count}</span>
-          </a>
-        ))}
-      </div>
-    </div>
   </div>
 </section>
 
 <!-- 01 // Recent Blog -->
-<section class="section">
+<section class="section" style="padding-top: 0.4rem; padding-bottom: 3.2rem;">
   <div class="container">
     <div class="section-header">
       <div class="section-heading">
@@ -209,18 +158,6 @@ const totalPosts = (await getCollection('blog', ({ data }) => !data.draft)).leng
                 <h3 class="post-row-title">{post.data.title}</h3>
               </a>
               <p class="post-row-summary">{post.data.summary}</p>
-              {post.data.tags.length > 0 && (
-                <div class="post-inline-tags">
-                  {post.data.tags.map((tag) => (
-                    <a
-                      class="mini-tag-link"
-                      href={`${prefix}/tags/?tag=${encodeURIComponent(tag)}`}
-                    >
-                      #{tag}
-                    </a>
-                  ))}
-                </div>
-              )}
             </div>
             <div class="post-row-meta">
               <span class="badge badge-accent">{post.data.lang === 'zh' ? '中文' : 'EN'}</span>
@@ -229,80 +166,6 @@ const totalPosts = (await getCollection('blog', ({ data }) => !data.draft)).leng
           </div>
         );
       })}
-    </div>
-  </div>
-</section>
-
-<!-- 02 // Knowledge Wikis & Research Hubs -->
-<section class="section">
-  <div class="container">
-    <div class="section-header">
-      <div class="section-heading">
-        <span class="section-index">{copy.hubsIndex} //</span>
-        <h2 class="section-title">{copy.hubsTitle}</h2>
-      </div>
-      <a class="section-link" href={`${prefix}/links/`}>
-        {copy.viewAllLinks} →
-      </a>
-    </div>
-
-    <div class="hubs-grid">
-      {LINKS.map((item) => (
-        <a
-          class="card-minimal hub-card"
-          href={item.url}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <div>
-            <div class="hub-card-top">
-              <span class={`badge ${item.category === 'research' ? 'badge-live' : 'badge-accent'}`}>
-                {isZh ? item.badgeZh : item.badgeEn}
-              </span>
-              <span class="hub-arrow" aria-hidden="true">↗</span>
-            </div>
-            <h3 class="card-title">{isZh ? item.titleZh : item.titleEn}</h3>
-            <p class="card-desc">{isZh ? item.descriptionZh : item.descriptionEn}</p>
-          </div>
-          <div class="hub-card-foot">
-            <div class="tag-row">
-              {item.tags.slice(0, 3).map((tag) => (
-                <span class="badge">#{tag}</span>
-              ))}
-            </div>
-            <span class="link-url">{new URL(item.url).hostname}</span>
-          </div>
-        </a>
-      ))}
-    </div>
-  </div>
-</section>
-
-<!-- 03 // Research & Engineering Focus -->
-<section class="section" style="padding-bottom: 3rem;">
-  <div class="container">
-    <div class="section-header">
-      <div class="section-heading">
-        <span class="section-index">{copy.focusIndex} //</span>
-        <h2 class="section-title">{copy.focusTitle}</h2>
-      </div>
-    </div>
-
-    <div class="focus-grid">
-      {FOCUS_AREAS.map((area) => (
-        <div class="focus-card">
-          <div class="focus-head">
-            <span class="focus-code">{area.code}</span>
-            <h3 class="focus-title">{isZh ? area.titleZh : area.titleEn}</h3>
-          </div>
-          <p class="focus-desc">{isZh ? area.descZh : area.descEn}</p>
-          <div class="tag-row">
-            {area.tags.map((t) => (
-              <span class="badge">{t}</span>
-            ))}
-          </div>
-        </div>
-      ))}
     </div>
   </div>
 </section>

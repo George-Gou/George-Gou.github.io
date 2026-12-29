@@ -1583,6 +1583,83 @@ dialog.search-dialog::backdrop {
   text-align: center;
 }
 
+/* Knowledge Hubs List Layout */
+.links-list {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--bg-elevated) 92%, transparent);
+  overflow: hidden;
+}
+
+.link-row {
+  display: grid;
+  grid-template-columns: 76px 1fr auto;
+  gap: 1.1rem;
+  align-items: baseline;
+  padding: 1.05rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  transition: background-color 0.15s ease;
+}
+
+.link-row:last-child {
+  border-bottom: none;
+}
+
+.link-row:hover {
+  background-color: var(--bg-hover);
+}
+
+.link-row:hover .link-row-title {
+  color: var(--accent);
+}
+
+.link-row-badge {
+  display: flex;
+  align-items: center;
+}
+
+.link-row-main {
+  min-width: 0;
+}
+
+.link-row-title {
+  margin: 0 0 0.24rem;
+  font-size: 1.02rem;
+  font-weight: 600;
+  transition: color 0.15s ease;
+}
+
+.link-row-desc {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.link-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.32rem;
+  margin-top: 0.48rem;
+}
+
+.link-row-url {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  transition: color 0.15s ease;
+}
+
+.link-row-url:hover {
+  color: var(--accent);
+}
+
 @media (max-width: 760px) {
   .stats-bento {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1592,6 +1669,11 @@ dialog.search-dialog::backdrop {
   .links-grid,
   .focus-grid {
     grid-template-columns: 1fr;
+  }
+
+  .link-row {
+    grid-template-columns: 1fr;
+    gap: 0.45rem;
   }
 
   .header-search-label,

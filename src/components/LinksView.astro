@@ -50,38 +50,36 @@ const prefix = isZh ? '/zh' : '';
       />
     </div>
 
-    <div class="links-grid" id="links-grid">
+    <div class="links-list" id="links-list">
       {LINKS.map((item) => {
+        const title = isZh ? item.titleZh : item.titleEn;
+        const description = isZh ? item.descriptionZh : item.descriptionEn;
+        const badge = isZh ? item.badgeZh : item.badgeEn;
+        const host = new URL(item.url).hostname;
         const searchBlob = `${item.titleEn} ${item.titleZh} ${item.descriptionEn} ${item.descriptionZh} ${item.tags.join(' ')} ${item.url}`.toLowerCase();
         return (
           <div
-            class="card-minimal hub-card"
+            class="link-row"
             data-cat={item.category}
             data-search={searchBlob}
           >
-            <div>
-              <div class="hub-card-top">
-                <span class={`badge ${item.category === 'research' ? 'badge-live' : 'badge-accent'}`}>
-                  {isZh ? item.badgeZh : item.badgeEn}
-                </span>
-                <a
-                  href={item.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="hub-arrow"
-                  aria-label={isZh ? item.titleZh : item.titleEn}
-                >
-                  ↗
-                </a>
-              </div>
-              <a href={item.url} target="_blank" rel="noopener noreferrer">
-                <h2 class="card-title">{isZh ? item.titleZh : item.titleEn}</h2>
-              </a>
-              <p class="card-desc">{isZh ? item.descriptionZh : item.descriptionEn}</p>
+            <div class="link-row-badge">
+              <span class={`badge ${item.category === 'research' ? 'badge-live' : 'badge-accent'}`}>
+                {badge}
+              </span>
             </div>
 
-            <div class="hub-card-foot">
-              <div class="tag-row">
+            <div class="link-row-main">
+              <a
+                class="link-row-title-link"
+                href={item.url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <h2 class="link-row-title">{title}</h2>
+              </a>
+              <p class="link-row-desc">{description}</p>
+              <div class="link-row-meta">
                 {item.tags.map((tag) => (
                   <a
                     class="mini-tag-link"
@@ -91,10 +89,18 @@ const prefix = isZh ? '/zh' : '';
                   </a>
                 ))}
               </div>
-              <a href={item.url} target="_blank" rel="noopener noreferrer" class="link-url">
-                {item.url}
-              </a>
             </div>
+
+            <a
+              class="link-row-url"
+              href={item.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={title}
+            >
+              <span>{host}</span>
+              <span class="hub-arrow" aria-hidden="true">↗</span>
+            </a>
           </div>
         );
       })}
@@ -110,7 +116,7 @@ const prefix = isZh ? '/zh' : '';
   (() => {
     const catBtns = document.querySelectorAll('#links-category-filters [data-cat]');
     const input = document.getElementById('links-search');
-    const cards = document.querySelectorAll('#links-grid .hub-card');
+    const rows = document.querySelectorAll('#links-list .link-row');
     const empty = document.getElementById('links-empty');
     let activeCat = 'all';
 
@@ -119,11 +125,11 @@ const prefix = isZh ? '/zh' : '';
       let visible = 0;
       catBtns.forEach((b) => b.classList.toggle('active', b.getAttribute('data-cat') === activeCat));
 
-      cards.forEach((card) => {
-        const cat = card.getAttribute('data-cat') || '';
-        const blob = card.getAttribute('data-search') || '';
+      rows.forEach((row) => {
+        const cat = row.getAttribute('data-cat') || '';
+        const blob = row.getAttribute('data-search') || '';
         const show = (activeCat === 'all' || cat === activeCat) && (!q || blob.includes(q));
-        card.style.display = show ? '' : 'none';
+        row.style.display = show ? '' : 'none';
         if (show) visible += 1;
       });
 
