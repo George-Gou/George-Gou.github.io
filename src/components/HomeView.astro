@@ -1,7 +1,8 @@
 ---
 import { getCollection } from 'astro:content';
-import { SITE, type Locale } from '../data/site';
-import { PROJECTS } from '../data/projects';
+import { SITE, FOCUS_AREAS, type Locale } from '../data/site';
+import { LINKS } from '../data/links';
+import { buildTagIndex } from '../utils/taxonomy';
 import { formatDate, estimateReadingMinutes } from '../utils/i18n';
 
 interface Props {
@@ -9,13 +10,17 @@ interface Props {
 }
 
 const { locale } = Astro.props;
+const isZh = locale === 'zh';
 const copy = SITE.copy[locale];
 const email = `${SITE.contact.emailUser}@${SITE.contact.emailDomain}`;
-const prefix = locale === 'zh' ? '/zh' : '';
+const prefix = isZh ? '/zh' : '';
 
 const recentPosts = (await getCollection('blog', ({ data }) => !data.draft))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
   .slice(0, 5);
+
+const tagEntries = await buildTagIndex(locale);
+const totalPosts = (await getCollection('blog', ({ data }) => !data.draft)).length;
 ---
 
 <section class="intro-section">
@@ -48,15 +53,32 @@ const recentPosts = (await getCollection('blog', ({ data }) => !data.draft))
             >
               <img src={SITE.media.caltechBadge} alt="Caltech emblem" width="24" height="24" />
               <span>
-                <strong>{locale === 'zh' ? SITE.affiliation.zh : SITE.affiliation.en}</strong>
+                <strong>{isZh ? SITE.affiliation.zh : SITE.affiliation.en}</strong>
                 <span class="affiliation-sub">
                   {' · '}
-                  {locale === 'zh' ? SITE.affiliation.zhSub : SITE.affiliation.enSub}
+                  {isZh ? SITE.affiliation.zhSub : SITE.affiliation.enSub}
                 </span>
               </span>
             </a>
 
             <p class="hero-bio">{copy.bio}</p>
+
+            <!-- Inline Quick Search Trigger -->
+            <button
+              class="hero-search-bar"
+              type="button"
+              data-open-search
+              aria-label={copy.searchTrigger}
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.3-4.3"></path>
+              </svg>
+              <span class="hero-search-placeholder">{copy.searchTrigger}</span>
+              <span class="hero-search-kbd">
+                <kbd>Ctrl</kbd>+<kbd>K</kbd>
+              </span>
+            </button>
 
             <div class="contact-strip">
               <a class="geek-chip geek-chip-accent" href={`mailto:${email}`}>
@@ -86,22 +108,6 @@ const recentPosts = (await getCollection('blog', ({ data }) => !data.draft))
                 </svg>
                 <span>{copy.wechatLabel}: {SITE.contact.wechatName}</span>
               </button>
-
-              <a class="geek-chip" href={SITE.socials.github} target="_blank" rel="noopener noreferrer">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path>
-                  <path d="M9 18c-4.51 2-5-2-7-2"></path>
-                </svg>
-                <span>GitHub ↗</span>
-              </a>
-
-              <a class="geek-chip" href={SITE.socials.youtube} target="_blank" rel="noopener noreferrer">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"></path>
-                  <path d="m10 15 5-3-5-3v6Z"></path>
-                </svg>
-                <span>YouTube ↗</span>
-              </a>
             </div>
           </div>
 
@@ -109,41 +115,77 @@ const recentPosts = (await getCollection('blog', ({ data }) => !data.draft))
             <div class="portrait-frame">
               <img
                 src={SITE.media.avatar}
-                alt={locale === 'zh' ? '个人背影照片' : 'Silhouette portrait'}
+                alt={isZh ? '个人背影照片' : 'Silhouette portrait'}
                 width="300"
                 height="300"
               />
             </div>
 
-            <div class="telemetry-box" aria-hidden="true">
+            <div class="telemetry-box">
               <div class="telemetry-head">
                 <span>{copy.telemetryLabel}</span>
-                <span>{copy.telemetryMetrics}</span>
+                <div class="signal-mode-tabs" role="tablist" aria-label="Signal preview mode">
+                  <button class="signal-tab active" type="button" data-signal-mode="seis">SEIS</button>
+                  <button class="signal-tab" type="button" data-signal-mode="grav">Δg</button>
+                  <button class="signal-tab" type="button" data-signal-mode="gnss">GNSS</button>
+                </div>
               </div>
-              <svg class="telemetry-wave" viewBox="0 0 260 24" fill="none">
-                <defs>
-                  <linearGradient id="ai-wave-grad" x1="0" y1="0" x2="260" y2="0" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#22d3ee" />
-                    <stop offset="50%" stop-color="#818cf8" />
-                    <stop offset="100%" stop-color="#34d399" />
-                  </linearGradient>
-                </defs>
-                <path
-                  d="M0 12 H44 L50 9 L55 15 L60 6 L66 19 L72 3 L78 21 L84 8 L90 16 L96 11 L102 13 L110 12 H164 L170 9 L175 15 L181 7 L186 17 L192 10 L198 13 H260"
-                  stroke="url(#ai-wave-grad)"
-                  stroke-width="1.6"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </svg>
+              <canvas id="signal-canvas" class="signal-canvas" width="280" height="44" aria-hidden="true"></canvas>
             </div>
           </div>
         </div>
       </div>
     </div>
+
+    <!-- Compact Metrics Strip -->
+    <div class="stats-bento">
+      <div class="stat-tile">
+        <span class="stat-value">0{FOCUS_AREAS.length}</span>
+        <span class="stat-label">{copy.statDomains}</span>
+      </div>
+      <div class="stat-tile">
+        <span class="stat-value">0{LINKS.length}</span>
+        <span class="stat-label">{copy.statWikis}</span>
+      </div>
+      <div class="stat-tile">
+        <span class="stat-value">{String(totalPosts).padStart(2, '0')}</span>
+        <span class="stat-label">{copy.statPosts}</span>
+      </div>
+      <a class="stat-tile stat-tile-link" href={`${prefix}/tags/`}>
+        <span class="stat-value">{String(tagEntries.length).padStart(2, '0')}</span>
+        <span class="stat-label">{copy.statTags} →</span>
+      </a>
+    </div>
   </div>
 </section>
 
+<!-- Tag Discovery Strip -->
+<section class="section" style="padding-top: 0.4rem; padding-bottom: 1.4rem;">
+  <div class="container">
+    <div class="tag-strip-panel">
+      <div class="tag-strip-head">
+        <span class="section-index">TAGS //</span>
+        <span class="tag-strip-title">{copy.tagsTitle}</span>
+        <a class="section-link" href={`${prefix}/tags/`} style="margin-left: auto;">
+          {copy.allTags} ({tagEntries.length}) →
+        </a>
+      </div>
+      <div class="tag-strip-list">
+        {tagEntries.map((entry) => (
+          <a
+            class="tag-pill-link"
+            href={`${prefix}/tags/?tag=${encodeURIComponent(entry.tag)}`}
+          >
+            <span>#{entry.tag}</span>
+            <span class="chip-count">{entry.count}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 01 // Recent Blog -->
 <section class="section">
   <div class="container">
     <div class="section-header">
@@ -160,59 +202,184 @@ const recentPosts = (await getCollection('blog', ({ data }) => !data.draft))
       {recentPosts.map((post) => {
         const mins = estimateReadingMinutes(post.body);
         return (
-          <a class="post-row" href={`/blog/${post.id}/`}>
+          <div class="post-row">
             <span class="post-date">{formatDate(post.data.date, locale)}</span>
             <div>
-              <h3 class="post-row-title">{post.data.title}</h3>
+              <a class="post-row-title-link" href={`/blog/${post.id}/`}>
+                <h3 class="post-row-title">{post.data.title}</h3>
+              </a>
               <p class="post-row-summary">{post.data.summary}</p>
+              {post.data.tags.length > 0 && (
+                <div class="post-inline-tags">
+                  {post.data.tags.map((tag) => (
+                    <a
+                      class="mini-tag-link"
+                      href={`${prefix}/tags/?tag=${encodeURIComponent(tag)}`}
+                    >
+                      #{tag}
+                    </a>
+                  ))}
+                </div>
+              )}
             </div>
             <div class="post-row-meta">
               <span class="badge badge-accent">{post.data.lang === 'zh' ? '中文' : 'EN'}</span>
               <span class="badge">{mins}m</span>
             </div>
-          </a>
+          </div>
         );
       })}
     </div>
   </div>
 </section>
 
-<section class="section" style="padding-bottom: 3rem;">
+<!-- 02 // Knowledge Wikis & Research Hubs -->
+<section class="section">
   <div class="container">
     <div class="section-header">
       <div class="section-heading">
-        <span class="section-index">{copy.projectsIndex} //</span>
-        <h2 class="section-title">{copy.projectsTitle}</h2>
+        <span class="section-index">{copy.hubsIndex} //</span>
+        <h2 class="section-title">{copy.hubsTitle}</h2>
       </div>
-      <a class="section-link" href={`${prefix}/projects/`}>
-        {copy.viewAllProjects} →
+      <a class="section-link" href={`${prefix}/links/`}>
+        {copy.viewAllLinks} →
       </a>
     </div>
 
-    <div class="project-grid">
-      {PROJECTS.map((project) => (
+    <div class="hubs-grid">
+      {LINKS.map((item) => (
         <a
-          class="card-minimal"
-          href={project.url}
+          class="card-minimal hub-card"
+          href={item.url}
           target="_blank"
           rel="noopener noreferrer"
         >
           <div>
-            <span class="badge badge-accent">{project.status}</span>
-            <h3 class="card-title">
-              {locale === 'zh' ? project.titleZh : project.titleEn} ↗
-            </h3>
-            <p class="card-desc">
-              {locale === 'zh' ? project.summaryZh : project.summaryEn}
-            </p>
+            <div class="hub-card-top">
+              <span class={`badge ${item.category === 'research' ? 'badge-live' : 'badge-accent'}`}>
+                {isZh ? item.badgeZh : item.badgeEn}
+              </span>
+              <span class="hub-arrow" aria-hidden="true">↗</span>
+            </div>
+            <h3 class="card-title">{isZh ? item.titleZh : item.titleEn}</h3>
+            <p class="card-desc">{isZh ? item.descriptionZh : item.descriptionEn}</p>
           </div>
-          <div class="tag-row">
-            {project.tags.map((tag) => (
-              <span class="badge">{tag}</span>
-            ))}
+          <div class="hub-card-foot">
+            <div class="tag-row">
+              {item.tags.slice(0, 3).map((tag) => (
+                <span class="badge">#{tag}</span>
+              ))}
+            </div>
+            <span class="link-url">{new URL(item.url).hostname}</span>
           </div>
         </a>
       ))}
     </div>
   </div>
 </section>
+
+<!-- 03 // Research & Engineering Focus -->
+<section class="section" style="padding-bottom: 3rem;">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-heading">
+        <span class="section-index">{copy.focusIndex} //</span>
+        <h2 class="section-title">{copy.focusTitle}</h2>
+      </div>
+    </div>
+
+    <div class="focus-grid">
+      {FOCUS_AREAS.map((area) => (
+        <div class="focus-card">
+          <div class="focus-head">
+            <span class="focus-code">{area.code}</span>
+            <h3 class="focus-title">{isZh ? area.titleZh : area.titleEn}</h3>
+          </div>
+          <p class="focus-desc">{isZh ? area.descZh : area.descEn}</p>
+          <div class="tag-row">
+            {area.tags.map((t) => (
+              <span class="badge">{t}</span>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (() => {
+    const canvas = document.getElementById('signal-canvas');
+    const modeBtns = document.querySelectorAll('[data-signal-mode]');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let mode = 'seis';
+    let t = 0;
+
+    modeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        mode = btn.getAttribute('data-signal-mode') || 'seis';
+        modeBtns.forEach((b) => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    function sample(x, time) {
+      if (mode === 'seis') {
+        const env = Math.exp(-Math.pow((x - 0.38) / 0.12, 2)) + 0.65 * Math.exp(-Math.pow((x - 0.72) / 0.08, 2));
+        return Math.sin((x * 36 - time * 2.8)) * env * 0.85 + Math.sin(x * 13 + time) * 0.12;
+      }
+      if (mode === 'grav') {
+        return Math.sin(x * 6.28 * 1.5 - time * 0.9) * 0.52 + Math.sin(x * 6.28 * 3 - time * 0.5) * 0.24;
+      }
+      // gnss step + drift
+      return Math.tanh((x - 0.5) * 5 + Math.sin(time * 0.7) * 0.6) * 0.48 + Math.sin(x * 42 - time * 3) * 0.1;
+    }
+
+    function draw() {
+      const w = canvas.width;
+      const h = canvas.height;
+      const isDark = document.documentElement.dataset.theme !== 'light';
+      ctx.clearRect(0, 0, w, h);
+
+      // Baseline
+      ctx.strokeStyle = isDark ? 'rgba(148, 163, 184, 0.18)' : 'rgba(15, 23, 42, 0.12)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, h / 2);
+      ctx.lineTo(w, h / 2);
+      ctx.stroke();
+
+      // Gradient waveform
+      const grad = ctx.createLinearGradient(0, 0, w, 0);
+      if (mode === 'seis') {
+        grad.addColorStop(0, isDark ? '#22d3ee' : '#0284c7');
+        grad.addColorStop(0.55, isDark ? '#818cf8' : '#4f46e5');
+        grad.addColorStop(1, isDark ? '#34d399' : '#059669');
+      } else if (mode === 'grav') {
+        grad.addColorStop(0, isDark ? '#818cf8' : '#4f46e5');
+        grad.addColorStop(1, isDark ? '#22d3ee' : '#0284c7');
+      } else {
+        grad.addColorStop(0, isDark ? '#34d399' : '#059669');
+        grad.addColorStop(1, isDark ? '#22d3ee' : '#0284c7');
+      }
+
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 1.75;
+      ctx.beginPath();
+      for (let i = 0; i <= w; i += 2) {
+        const x = i / w;
+        const y = h / 2 - sample(x, t) * (h * 0.39);
+        if (i === 0) ctx.moveTo(i, y);
+        else ctx.lineTo(i, y);
+      }
+      ctx.stroke();
+
+      t += 0.035;
+      requestAnimationFrame(draw);
+    }
+
+    draw();
+  })();
+</script>

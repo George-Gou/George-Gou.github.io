@@ -8,6 +8,7 @@ interface Props {
 
 const { locale } = Astro.props;
 const isZh = locale === 'zh';
+const prefix = isZh ? '/zh' : '';
 ---
 
 <section class="page-hero">
@@ -16,35 +17,126 @@ const isZh = locale === 'zh';
       <span>$</span>
       <span>~/links</span>
     </div>
-    <h1 class="page-title">{isZh ? '链接' : 'Links'}</h1>
+    <h1 class="page-title">{isZh ? '链接与百科' : 'Links & Wikis'}</h1>
     <p class="page-lead">
       {isZh
-        ? '代码仓库、公开频道与在线项目入口。'
-        : 'Repositories, channels, and online projects.'}
+        ? '在线知识百科全书与所属实验室主页入口。'
+        : 'Online knowledge wikis and research laboratory portals.'}
     </p>
   </div>
 </section>
 
-<section class="section" style="padding-top: 0.75rem;">
+<section class="section" style="padding-top: 0.75rem; padding-bottom: 3rem;">
   <div class="container">
-    <div class="links-grid">
-      {LINKS.map((item) => (
-        <a
-          class="card-minimal"
-          href={item.url}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <div>
-            <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;">
-              <h2 class="card-title" style="margin: 0;">{isZh ? item.titleZh : item.titleEn}</h2>
-              <span style="color: var(--accent); font-family: var(--font-mono);">↗</span>
-            </div>
-            <p class="card-desc" style="margin-top: 0.45rem;">{isZh ? item.descriptionZh : item.descriptionEn}</p>
-          </div>
-          <span class="link-url">{item.url}</span>
-        </a>
-      ))}
+    <div class="filter-bar">
+      <div class="filter-chips" id="links-category-filters">
+        <button class="filter-chip active" type="button" data-cat="all">
+          {isZh ? `全部 (${LINKS.length})` : `All (${LINKS.length})`}
+        </button>
+        <button class="filter-chip" type="button" data-cat="wiki">
+          {isZh ? '知识百科' : 'Wikis'}
+        </button>
+        <button class="filter-chip" type="button" data-cat="research">
+          {isZh ? '实验室' : 'Research Lab'}
+        </button>
+      </div>
+
+      <input
+        id="links-search"
+        class="search-input"
+        type="search"
+        placeholder={isZh ? '搜索百科或标签...' : 'Search links or tags...'}
+        aria-label={isZh ? '搜索链接' : 'Filter links'}
+      />
     </div>
+
+    <div class="links-grid" id="links-grid">
+      {LINKS.map((item) => {
+        const searchBlob = `${item.titleEn} ${item.titleZh} ${item.descriptionEn} ${item.descriptionZh} ${item.tags.join(' ')} ${item.url}`.toLowerCase();
+        return (
+          <div
+            class="card-minimal hub-card"
+            data-cat={item.category}
+            data-search={searchBlob}
+          >
+            <div>
+              <div class="hub-card-top">
+                <span class={`badge ${item.category === 'research' ? 'badge-live' : 'badge-accent'}`}>
+                  {isZh ? item.badgeZh : item.badgeEn}
+                </span>
+                <a
+                  href={item.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="hub-arrow"
+                  aria-label={isZh ? item.titleZh : item.titleEn}
+                >
+                  ↗
+                </a>
+              </div>
+              <a href={item.url} target="_blank" rel="noopener noreferrer">
+                <h2 class="card-title">{isZh ? item.titleZh : item.titleEn}</h2>
+              </a>
+              <p class="card-desc">{isZh ? item.descriptionZh : item.descriptionEn}</p>
+            </div>
+
+            <div class="hub-card-foot">
+              <div class="tag-row">
+                {item.tags.map((tag) => (
+                  <a
+                    class="mini-tag-link"
+                    href={`${prefix}/tags/?tag=${encodeURIComponent(tag)}`}
+                  >
+                    #{tag}
+                  </a>
+                ))}
+              </div>
+              <a href={item.url} target="_blank" rel="noopener noreferrer" class="link-url">
+                {item.url}
+              </a>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+
+    <p id="links-empty" class="empty-hint" style="display: none;">
+      {isZh ? '// 未找到匹配的链接' : '// No matching links found'}
+    </p>
   </div>
 </section>
+
+<script is:inline>
+  (() => {
+    const catBtns = document.querySelectorAll('#links-category-filters [data-cat]');
+    const input = document.getElementById('links-search');
+    const cards = document.querySelectorAll('#links-grid .hub-card');
+    const empty = document.getElementById('links-empty');
+    let activeCat = 'all';
+
+    function apply() {
+      const q = (input?.value || '').trim().toLowerCase();
+      let visible = 0;
+      catBtns.forEach((b) => b.classList.toggle('active', b.getAttribute('data-cat') === activeCat));
+
+      cards.forEach((card) => {
+        const cat = card.getAttribute('data-cat') || '';
+        const blob = card.getAttribute('data-search') || '';
+        const show = (activeCat === 'all' || cat === activeCat) && (!q || blob.includes(q));
+        card.style.display = show ? '' : 'none';
+        if (show) visible += 1;
+      });
+
+      if (empty) empty.style.display = visible === 0 ? 'block' : 'none';
+    }
+
+    catBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCat = btn.getAttribute('data-cat') || 'all';
+        apply();
+      });
+    });
+
+    input?.addEventListener('input', apply);
+  })();
+</script>

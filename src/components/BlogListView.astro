@@ -9,12 +9,21 @@ interface Props {
 
 const { locale } = Astro.props;
 const isZh = locale === 'zh';
+const prefix = isZh ? '/zh' : '';
 
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime()
 );
 
-const allTags = Array.from(new Set(posts.flatMap((p) => p.data.tags)));
+const tagCounts = new Map<string, number>();
+for (const p of posts) {
+  for (const t of p.data.tags) {
+    tagCounts.set(t, (tagCounts.get(t) || 0) + 1);
+  }
+}
+const allTags = Array.from(tagCounts.entries()).sort(
+  (a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'zh-CN')
+);
 ---
 
 <section class="page-hero">
@@ -32,70 +41,117 @@ const allTags = Array.from(new Set(posts.flatMap((p) => p.data.tags)));
   </div>
 </section>
 
-<section class="section" style="padding-top: 0.75rem;">
+<section class="section" style="padding-top: 0.75rem; padding-bottom: 3rem;">
   <div class="container">
     <div class="filter-bar">
       <div class="filter-chips" id="blog-tag-filters">
         <button class="filter-chip active" type="button" data-tag="all">
           {isZh ? `全部 (${posts.length})` : `All (${posts.length})`}
         </button>
-        {allTags.map((tag) => (
+        {allTags.map(([tag, count]) => (
           <button class="filter-chip" type="button" data-tag={tag}>
-            #{tag}
+            <span>#{tag}</span>
+            <span class="chip-count">{count}</span>
           </button>
         ))}
       </div>
 
-      <input
-        id="blog-search"
-        class="search-input"
-        type="search"
-        placeholder={isZh ? 'grep 标题或摘要...' : 'grep posts...'}
-        aria-label={isZh ? '搜索文章' : 'Filter posts'}
-      />
+      <div class="filter-controls-right">
+        <input
+          id="blog-search"
+          class="search-input"
+          type="search"
+          placeholder={isZh ? '搜索标题、摘要或标签...' : 'Search title, summary, tag...'}
+          aria-label={isZh ? '搜索文章' : 'Filter posts'}
+        />
+        <button
+          id="blog-sort-toggle"
+          class="filter-chip"
+          type="button"
+          data-order="desc"
+        >
+          {isZh ? '最新优先 ↓' : 'Newest ↓'}
+        </button>
+      </div>
+    </div>
+
+    <div class="tags-meta-line" id="blog-count-meta">
+      {isZh ? `共 ${posts.length} 篇文章` : `${posts.length} post${posts.length === 1 ? '' : 's'}`}
     </div>
 
     <div class="post-list" id="blog-post-list">
       {posts.map((post) => {
         const mins = estimateReadingMinutes(post.body);
+        const ts = post.data.date.getTime();
         return (
-          <a
+          <div
             class="post-row"
-            href={`/blog/${post.id}/`}
+            data-ts={ts}
             data-tags={post.data.tags.join(',')}
             data-search={`${post.data.title} ${post.data.summary} ${post.data.tags.join(' ')}`.toLowerCase()}
           >
             <span class="post-date">{formatDate(post.data.date, locale)}</span>
             <div>
-              <h2 class="post-row-title">{post.data.title}</h2>
+              <a class="post-row-title-link" href={`/blog/${post.id}/`}>
+                <h2 class="post-row-title">{post.data.title}</h2>
+              </a>
               <p class="post-row-summary">{post.data.summary}</p>
+              {post.data.tags.length > 0 && (
+                <div class="post-inline-tags">
+                  {post.data.tags.map((tag) => (
+                    <a
+                      class="mini-tag-link"
+                      href={`${prefix}/tags/?tag=${encodeURIComponent(tag)}`}
+                    >
+                      #{tag}
+                    </a>
+                  ))}
+                </div>
+              )}
             </div>
             <div class="post-row-meta">
               <span class="badge badge-accent">{post.data.lang === 'zh' ? '中文' : 'EN'}</span>
               <span class="badge">{mins}m</span>
             </div>
-          </a>
+          </div>
         );
       })}
     </div>
 
-    <p id="blog-empty" style="display: none; font-family: var(--font-mono); color: var(--text-muted); padding: 2rem 0; text-align: center;">
+    <p id="blog-empty" class="empty-hint" style="display: none;">
       {isZh ? '// 未找到匹配的文章' : '// No matching posts found'}
     </p>
   </div>
 </section>
 
-<script is:inline>
+<script is:inline define:vars={{ isZh }}>
   (() => {
     const tagButtons = document.querySelectorAll('#blog-tag-filters [data-tag]');
     const searchInput = document.getElementById('blog-search');
-    const rows = document.querySelectorAll('#blog-post-list .post-row');
+    const sortBtn = document.getElementById('blog-sort-toggle');
+    const listEl = document.getElementById('blog-post-list');
+    const countMeta = document.getElementById('blog-count-meta');
     const emptyState = document.getElementById('blog-empty');
-    let activeTag = 'all';
+
+    let activeTag = new URLSearchParams(window.location.search).get('tag') || 'all';
+    const known = new Set(Array.from(tagButtons).map((b) => b.getAttribute('data-tag')));
+    if (!known.has(activeTag)) activeTag = 'all';
+
+    function updateUrl(tag) {
+      const url = new URL(window.location.href);
+      if (tag && tag !== 'all') url.searchParams.set('tag', tag);
+      else url.searchParams.delete('tag');
+      window.history.replaceState({}, '', url.toString());
+    }
 
     function applyFilter() {
+      const rows = Array.from(listEl?.querySelectorAll('.post-row') || []);
       const query = (searchInput?.value || '').trim().toLowerCase();
       let visibleCount = 0;
+
+      tagButtons.forEach((b) => {
+        b.classList.toggle('active', b.getAttribute('data-tag') === activeTag);
+      });
 
       rows.forEach((row) => {
         const tags = (row.getAttribute('data-tags') || '').split(',').filter(Boolean);
@@ -107,6 +163,11 @@ const allTags = Array.from(new Set(posts.flatMap((p) => p.data.tags)));
         if (show) visibleCount += 1;
       });
 
+      if (countMeta) {
+        countMeta.textContent = isZh
+          ? `共显示 ${visibleCount} 篇文章${activeTag !== 'all' ? `（标签：#${activeTag}）` : ''}`
+          : `Showing ${visibleCount} post${visibleCount === 1 ? '' : 's'}${activeTag !== 'all' ? ` (tag: #${activeTag})` : ''}`;
+      }
       if (emptyState) {
         emptyState.style.display = visibleCount === 0 ? 'block' : 'none';
       }
@@ -115,12 +176,30 @@ const allTags = Array.from(new Set(posts.flatMap((p) => p.data.tags)));
     tagButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
         activeTag = btn.getAttribute('data-tag') || 'all';
-        tagButtons.forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
+        updateUrl(activeTag);
         applyFilter();
       });
     });
 
     searchInput?.addEventListener('input', applyFilter);
+
+    sortBtn?.addEventListener('click', () => {
+      if (!listEl) return;
+      const next = sortBtn.getAttribute('data-order') === 'desc' ? 'asc' : 'desc';
+      sortBtn.setAttribute('data-order', next);
+      sortBtn.textContent = next === 'desc'
+        ? (isZh ? '最新优先 ↓' : 'Newest ↓')
+        : (isZh ? '最早优先 ↑' : 'Oldest ↑');
+
+      const rows = Array.from(listEl.querySelectorAll('.post-row'));
+      rows.sort((a, b) => {
+        const ta = Number(a.getAttribute('data-ts') || 0);
+        const tb = Number(b.getAttribute('data-ts') || 0);
+        return next === 'desc' ? tb - ta : ta - tb;
+      });
+      rows.forEach((r) => listEl.appendChild(r));
+    });
+
+    applyFilter();
   })();
 </script>

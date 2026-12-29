@@ -1,0 +1,9 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TagsView from '../../components/TagsView.astro';
+import { SITE } from '../../data/site';
+---
+
+<BaseLayout title="标签索引" description={SITE.copy.zh.bio} locale="zh">
+  <TagsView locale="zh" />
+</BaseLayout>

@@ -1,9 +1,15 @@
+export type LinkCategory = 'wiki' | 'research';
+
 export interface LinkItem {
   titleEn: string;
   titleZh: string;
   descriptionEn: string;
   descriptionZh: string;
   url: string;
+  category: LinkCategory;
+  tags: string[];
+  badgeEn: string;
+  badgeZh: string;
 }
 
 export const LINKS: LinkItem[] = [
@@ -13,6 +19,10 @@ export const LINKS: LinkItem[] = [
     descriptionEn: 'Precision metrology wiki covering geometric, gravity, vibration, GNSS, monitoring sensors, and GUM uncertainty.',
     descriptionZh: '面向几何、重力、振动、GNSS、工程监测传感器与不确定度评定的精密计量学百科全书。',
     url: 'https://metrology.jianinggou.top/',
+    category: 'wiki',
+    tags: ['Metrology', 'GNSS', 'Gravimetry', 'GUM'],
+    badgeEn: 'WIKI',
+    badgeZh: '百科',
   },
   {
     titleEn: 'Road to Civil Servants',
@@ -20,6 +30,10 @@ export const LINKS: LinkItem[] = [
     descriptionEn: 'Structured study compendium for administrative aptitude, essay writing (Shenlun), and interview preparation.',
     descriptionZh: '行测、申论、面试全维度实战手记与系统备考电子书。',
     url: 'https://gwy.jianinggou.top/',
+    category: 'wiki',
+    tags: ['Study Notes', 'Wiki', 'Exam'],
+    badgeEn: 'WIKI',
+    badgeZh: '百科',
   },
   {
     titleEn: 'IELTS Mastery Compendium',
@@ -27,6 +41,10 @@ export const LINKS: LinkItem[] = [
     descriptionEn: 'Systematic IELTS preparation book covering planning, listening, reading, writing, speaking, and Cambridge practice.',
     descriptionZh: '系统梳理雅思备考规划、听力、阅读、写作、口语与剑桥真题冲刺的电子书知识库。',
     url: 'https://ielts.jianinggou.top/',
+    category: 'wiki',
+    tags: ['English', 'IELTS', 'Wiki'],
+    badgeEn: 'WIKI',
+    badgeZh: '百科',
   },
   {
     titleEn: 'Caltech Seismological Laboratory',
@@ -34,19 +52,9 @@ export const LINKS: LinkItem[] = [
     descriptionEn: 'Research home for geophysics, geodesy, earthquake physics, and AI-assisted Earth observation.',
     descriptionZh: '加州理工学院地球物理、大地测量与地震学研究中心。',
     url: 'https://www.seismolab.caltech.edu/',
-  },
-  {
-    titleEn: 'GitHub',
-    titleZh: 'GitHub',
-    descriptionEn: 'Open-source repositories, signal-processing experiments, and web tooling.',
-    descriptionZh: '开源代码仓库、数据处理实验与工具项目。',
-    url: 'https://github.com/George-Gou',
-  },
-  {
-    titleEn: 'YouTube',
-    titleZh: 'YouTube 频道',
-    descriptionEn: 'Technical recordings, demos, and visual notes.',
-    descriptionZh: '技术分享、工程演示与视频记录。',
-    url: 'https://www.youtube.com/channel/UC0KSAsvYhalyewiYHXRXBqA',
+    category: 'research',
+    tags: ['Caltech', 'Seismology', 'Geophysics'],
+    badgeEn: 'LAB',
+    badgeZh: '实验室',
   },
 ];

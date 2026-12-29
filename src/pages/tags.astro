@@ -1,4 +1,9 @@
 ---
-import RedirectView from '../components/RedirectView.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TagsView from '../components/TagsView.astro';
+import { SITE } from '../data/site';
 ---
-<RedirectView to="/blog/" />
+
+<BaseLayout title="Tags" description={SITE.copy.en.bio} locale="en">
+  <TagsView locale="en" />
+</BaseLayout>

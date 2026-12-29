@@ -14,12 +14,13 @@ export async function getStaticPaths() {
 const { post } = Astro.props;
 const { Content } = await render(post);
 const locale = post.data.lang;
-const backHref = locale === 'zh' ? '/zh/blog/' : '/blog/';
+const prefix = locale === 'zh' ? '/zh' : '';
+const backHref = `${prefix}/blog/`;
 const backLabel = locale === 'zh' ? '← 返回博客列表' : '← Back to Blog';
 const mins = estimateReadingMinutes(post.body);
 ---
 
-<BaseLayout title={post.data.title} description={post.data.summary} locale={locale}>
+<BaseLayout title={post.data.title} description={post.data.summary} locale={locale} showProgress={true}>
   <article class="article-wrap">
     <div class="container">
       <header class="article-header">
@@ -30,7 +31,9 @@ const mins = estimateReadingMinutes(post.body);
           <span>·</span>
           <span>{mins} min read</span>
           {post.data.tags.map((tag) => (
-            <span class="badge">#{tag}</span>
+            <a class="mini-tag-link" href={`${prefix}/tags/?tag=${encodeURIComponent(tag)}`}>
+              #{tag}
+            </a>
           ))}
         </div>
       </header>
